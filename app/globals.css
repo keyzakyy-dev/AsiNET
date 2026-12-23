@@ -3,25 +3,204 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #0071E3;
+  --primary-ink: #FFFFFF;
+  --ink: #1D1D1F;
+  --muted: #6E6E73;
+  --border: #E5E5EA;
+  --surface: #FFFFFF;
+  --surface2: #F5F5F7;
+  --ok-bg: #E6F4EA;
+  --ok-text: #1B7A3D;
+  --pr-bg: #FFF3D6;
+  --pr-text: #B26A00;
+  --nd-bg: #EEEEEE;
+  --nd-text: #6E6E73;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  body {
+    background: var(--surface2);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.43;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-semibold transition-colors cursor-pointer;
+  }
+  .btn-primary {
+    @apply btn bg-[#0071E3] text-white hover:opacity-90 disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply btn bg-white text-[#1D1D1F] border border-[#E5E5EA] hover:bg-[#F5F5F7];
+  }
+  .input {
+    @apply w-full h-11 px-3 rounded-lg bg-[#F5F5F7] border border-[#E5E5EA] text-sm outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20;
+  }
+  .label {
+    @apply block text-xs font-semibold mb-1.5 text-[#1D1D1F];
+  }
+  .card {
+    @apply bg-white border border-[#E5E5EA] rounded-xl p-4;
+  }
+  .pill {
+    @apply inline-flex items-center h-[22px] px-3 rounded-full text-[11px] font-bold;
+  }
+  .pill-ok { @apply pill bg-[#E6F4EA] text-[#1B7A3D]; }
+  .pill-pr { @apply pill bg-[#FFF3D6] text-[#B26A00]; }
+  .pill-nd { @apply pill bg-[#EEEEEE] text-[#6E6E73]; }
+  .nav-item {
+    @apply flex items-center h-9 px-3 rounded-lg text-sm font-medium text-[#6E6E73] hover:bg-[#F5F5F7] transition-colors;
+  }
+  .nav-active {
+    @apply text-[#0071E3] bg-[#0071E3]/10;
+  }
+  .table {
+    @apply w-full text-sm;
+  }
+  .table thead {
+    @apply text-[11px] uppercase tracking-wide text-[#86868B];
+  }
+  .table th {
+    @apply text-left py-3 font-semibold;
+  }
+  .table td {
+    @apply py-3.5 border-t border-[#E5E5EA] align-middle;
+  }
+  .h1 { @apply text-[28px] leading-9 font-extrabold; }
+  .h2 { @apply text-[20px] leading-7 font-bold; }
+  .h3 { @apply text-[16px] leading-6 font-semibold; }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* ============================================================
+   Layar autentikasi (login & daftar)
+   Panel kobalt sebagai panggung, kartu putih sebagai formulir.
+   ============================================================ */
+.auth-display {
+  font-family: var(--font-bricolage), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+/* Display face untuk judul & angka besar di luar halaman auth. */
+.display {
+  font-family: var(--font-bricolage), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Permukaan kobalt: gradasi hangat dari kiri-atas ke kanan-bawah,
+   ditambah titik-titik grid yang memudar di tepinya.
+   Dipakai panel kiri login dan hero dasbor siswa. */
+.cobalt-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 15% 10%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(255, 196, 0, 0.14) 0%, rgba(255, 196, 0, 0) 60%),
+    #0059B8;
+}
+
+.cobalt-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(120% 100% at 0% 100%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(120% 100% at 0% 100%, #000 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cobalt-stage::after {
+  /* Lengkung besar dekoratif di pojok kanan-bawah, seperti kertas kerja. */
+  content: "";
+  position: absolute;
+  right: -160px;
+  bottom: -220px;
+  width: 460px;
+  height: 460px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 40px rgba(255, 255, 255, 0.03), 0 0 0 82px rgba(255, 255, 255, 0.025);
+  pointer-events: none;
+}
+
+/* Kartu formulir: putih, sudut lembut, bayangan berlapis halus. */
+.auth-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E5EA;
+  border-radius: 18px;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 12px 32px -12px rgba(16, 24, 40, 0.14);
+}
+
+/* Input dengan ikon di kiri; tinggi 48px agar nyaman diketuk. */
+.auth-input {
+  @apply w-full h-12 pl-11 pr-3 rounded-[10px] bg-[#F5F5F7] border border-[#E5E5EA] text-[15px] text-[#1D1D1F] outline-none transition-colors placeholder:text-[#A1A1A6];
+}
+.auth-input:focus {
+  border-color: var(--primary);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
+}
+.auth-input[aria-invalid="true"] {
+  border-color: #B3261E;
+  background: #FFF8F7;
+}
+.auth-input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.14);
+}
+
+/* Tombol masuk: tinggi 48px, kobalt penuh, umpan balik tekan yang jelas. */
+.auth-submit {
+  @apply inline-flex items-center justify-center gap-2 w-full h-12 rounded-[10px] bg-[#0071E3] text-white text-[15px] font-semibold transition-all cursor-pointer disabled:opacity-60;
+}
+.auth-submit:hover:not(:disabled) {
+  background: #0062C4;
+}
+.auth-submit:active:not(:disabled) {
+  transform: translateY(1px);
+  background: #0057AD;
+}
+.auth-submit:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.35);
+}
+
+/* Tautan di dalam kartu */
+.auth-link {
+  @apply text-[#0071E3] font-semibold rounded-sm;
+}
+.auth-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-link:focus-visible {
+  outline: 2px solid #0071E3;
+  outline-offset: 3px;
+}
+
+/* Pisahkan "atau" */
+.auth-or {
+  @apply flex items-center gap-3 text-[12px] text-[#86868B];
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #E5E5EA;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-submit {
+    transition: none;
   }
 }

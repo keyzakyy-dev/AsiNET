@@ -1,0 +1,45 @@
+npm notice run web@0.1.0 build
+npm notice run next build
+  ▲ Next.js 14.2.35
+  - Environments: .env
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/12) ...
+   Generating static pages (3/12) 
+   Generating static pages (6/12) 
+   Generating static pages (9/12) 
+ ✓ Generating static pages (12/12)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    137 B          87.8 kB
+├ ○ /_not-found                          875 B          88.5 kB
+├ ƒ /api/auth/[...nextauth]              0 B                0 B
+├ ƒ /daftar                              2.28 kB         100 kB
+├ ƒ /dashboard                           2.76 kB         105 kB
+├ ƒ /kelas                               1.93 kB         107 kB
+├ ƒ /kelas/[id]                          729 B           106 kB
+├ ƒ /kelas/[id]/kuis/baru                2.55 kB         107 kB
+├ ƒ /kelas/[id]/materi                   3.55 kB         108 kB
+├ ƒ /kelas/[id]/progres                  2.76 kB         105 kB
+├ ƒ /kelas/baru                          1.51 kB         106 kB
+├ ƒ /kuis/[id]/hasil                     2.76 kB         105 kB
+├ ƒ /kuis/[id]/kerjakan                  1.15 kB         106 kB
+├ ƒ /login                               1.99 kB         100 kB
+├ ƒ /nilai                               2.76 kB         105 kB
+└ ƒ /profil                              2.91 kB         105 kB
++ First Load JS shared by all            87.6 kB
+  ├ chunks/117-c19e1544158d4a8f.js       31.9 kB
+  ├ chunks/fd9d1056-a0bb7d2483848ee4.js  53.8 kB
+  └ other shared chunks (total)          1.94 kB
+
+
+ƒ Middleware                             165 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

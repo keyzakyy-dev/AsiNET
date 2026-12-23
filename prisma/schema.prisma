@@ -1,0 +1,168 @@
+// AsiNET — skema database
+// Tahap 2: Perancangan Sistem · Rancangan Database
+// MySQL 8 + Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  GURU
+  SISWA
+}
+
+/// Akun pengguna. Satu tabel untuk dua role; pembeda lewat kolom `role`.
+model User {
+  id           String   @id @default(cuid())
+  name         String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(150)
+  passwordHash String   @db.VarChar(255)
+  role         Role
+  createdAt    DateTime @default(now())
+
+  taughtClasses Class[]      @relation("ClassTeacher")
+  enrollments   Enrollment[]
+  progress      Progress[]
+  attempts      Attempt[]
+
+  @@index([role])
+}
+
+/// Kelas/mata pelajaran yang dibuat guru.
+model Class {
+  id          String   @id @default(cuid())
+  title       String   @db.VarChar(150)
+  description String   @db.Text
+  teacherId   String
+  createdAt   DateTime @default(now())
+
+  teacher     User         @relation("ClassTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  materials   Material[]
+  quizzes     Quiz[]
+  enrollments Enrollment[]
+
+  @@index([teacherId])
+}
+
+/// Siswa bergabung ke kelas. Menjaga agar enroll tidak dobel.
+model Enrollment {
+  id         String   @id @default(cuid())
+  studentId  String
+  classId    String
+  enrolledAt DateTime @default(now())
+
+  student User  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class   Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, classId])
+  @@index([classId])
+}
+
+/// Materi dalam kelas: teks dan/atau embed video YouTube.
+model Material {
+  id         String  @id @default(cuid())
+  classId    String
+  title      String  @db.VarChar(150)
+  content    String  @db.LongText
+  videoUrl   String? @db.VarChar(255)
+  orderIndex Int     @default(0)
+
+  class    Class      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  progress Progress[]
+
+  @@index([classId, orderIndex])
+}
+
+/// Penanda materi selesai oleh siswa.
+model Progress {
+  id          String   @id @default(cuid())
+  studentId   String
+  materialId  String
+  completedAt DateTime @default(now())
+
+  student  User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  material Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, materialId])
+  @@index([materialId])
+}
+
+/// Kuis pilihan ganda milik kelas.
+model Quiz {
+  id          String   @id @default(cuid())
+  classId     String
+  title       String   @db.VarChar(150)
+  description String?  @db.Text
+  maxAttempts Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  class     Class      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  questions Question[]
+  attempts  Attempt[]
+
+  @@index([classId])
+}
+
+/// Soal kuis.
+model Question {
+  id         String @id @default(cuid())
+  quizId     String
+  text       String @db.Text
+  orderIndex Int    @default(0)
+  points     Int    @default(1)
+
+  quiz    Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options Option[]
+  answers Answer[]
+
+  @@index([quizId, orderIndex])
+}
+
+/// Pilihan jawaban. `isCorrect` tidak pernah dikirim ke browser siswa.
+model Option {
+  id         String  @id @default(cuid())
+  questionId String
+  text       String  @db.VarChar(300)
+  isCorrect  Boolean @default(false)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answers  Answer[]
+
+  @@index([questionId])
+}
+
+/// Satu percobaan mengerjakan kuis. `attemptNo` menjaga urutan percobaan.
+model Attempt {
+  id        String   @id @default(cuid())
+  quizId    String
+  studentId String
+  attemptNo Int      @default(1)
+  score     Int      @default(0)
+  startedAt DateTime @default(now())
+
+  quiz    Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  student User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  answers Answer[]
+
+  @@unique([quizId, studentId, attemptNo])
+  @@index([studentId])
+}
+
+/// Jawaban yang dipilih siswa pada satu percobaan.
+model Answer {
+  id         String @id @default(cuid())
+  attemptId  String
+  questionId String
+  optionId   String
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  option   Option   @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+}
